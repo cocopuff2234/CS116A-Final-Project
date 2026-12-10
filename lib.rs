@@ -1,0 +1,30 @@
+// Expose the ray tracer modules through the library crate.
+pub mod camera;
+pub mod earth_scene;
+pub mod film;
+pub mod indexed_triangle;
+pub mod material;
+pub mod mesh_demos;
+pub mod obj;
+pub mod obj_scene;
+pub mod plane;
+pub mod polymesh;
+pub mod ray;
+pub mod render;
+pub mod scene;
+pub mod shape;
+pub mod sphere;
+pub mod texture;
+
+pub use camera::Camera;
+pub use film::{Film, FilmError};
+pub use indexed_triangle::{IndexedTriangle, TriangleHit};
+pub use material::{shade_pixel, Material, PointLight};
+pub use obj::{load_obj, parse_obj, ObjError};
+pub use obj_scene::ObjScene;
+pub use plane::Plane;
+pub use polymesh::Polymesh;
+pub use scene::Scene;
+pub use shape::{Intersection, Shape, Transform};
+pub use sphere::Sphere;
+pub use texture::{spherical_uv, Texture};

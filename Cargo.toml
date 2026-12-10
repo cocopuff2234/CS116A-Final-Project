@@ -1,0 +1,16 @@
+[package]
+name = "Rays"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+glam = "0.30"
+image = "0.25"
+
+[lib]
+name = "ray_tracer"
+path = "lib.rs"
+
+[[bin]]
+name = "ray-tracer"
+path = "main.rs"
