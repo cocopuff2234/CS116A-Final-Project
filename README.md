@@ -63,28 +63,6 @@ Single run per row on Windows, release build, **Intel Core Ultra 5 225F**, **one
 
 ### Academic references
 
-1. James F. Blinn and Martin E. Newell, “Texture and Reflection in Computer Generated Images,” *Communications of the ACM* 19(10), 1976. [DOI](https://doi.org/10.1145/360349.360353). The reflection mapping idea is used for direction-indexed environment lookup.
-2. Paul Debevec, “Rendering Synthetic Objects into Real Scenes: Bridging Traditional and Image-Based Graphics with Global Illumination and High Dynamic Range Photography,” *SIGGRAPH*, 1998. [Project and paper](https://www.pauldebevec.com/Research/IBL/). The photographed lighting and differential compositing ideas inform the IBL setup and simplified contact-shadow composite.
-3. Matt Pharr, Wenzel Jakob, and Greg Humphreys, *Physically Based Rendering: From Theory to Implementation*, 4th ed., MIT Press, 2023. [Sampling chapter](https://pbr-book.org/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions). Cosine-weighted hemisphere sampling simplifies the Lambertian estimate and explains why blocked samples count as zero.
-4. Erik Reinhard, Michael Stark, Peter Shirley, and James Ferwerda, “Photographic Tone Reproduction for Digital Images,” *ACM Transactions on Graphics* 21(3), 2002. [DOI](https://doi.org/10.1145/566654.566575). The renderer uses the paper's simple compression curve to preserve highlight detail that raw clipping loses.
-
-### Submission items still open
-
-- Provide the edited Myrka scene files, exports, and required textures in the repository or via a grader-accessible link that carries the attribution and license above.
-- Build the poster in the instructor's template, include the images, measurement conditions, and three academic references, and submit its source and PDF.
-- Record and narrate the five-minute 1080p video, upload it to Canvas, and add its link here. Prepare the timed three-minute in-class presentation and explain how the references informed the code.
-
-## Earlier coursework: point-lit OBJ workflow
-
-The renderer supports indexed triangle meshes, independent vertex-normal indices,
-Möller–Trumbore triangle intersection, barycentric normal interpolation, BVH-accelerated
-triangle search, shadows, and a simplified OBJ reader. No additional dependencies
-are required beyond those in `Cargo.toml`.
-
-The OBJ rendering entry point imports geometry, adds three point lights, frames the
-scene bounds, and renders three camera angles. It does not import Blender cameras,
-lights, materials, or textures.
-
 ### Commands
 
 Run commands from the project directory with a working Rust/Cargo installation.
