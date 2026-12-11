@@ -40,6 +40,11 @@ impl Scene {
             .filter_map(|shape| shape.hit(ray))
             .min_by(|a, b| a.t.total_cmp(&b.t))
     }
+    pub(crate) fn is_occluded(&self, ray: &Ray) -> bool {
+        self.shapes
+            .iter()
+            .any(|shape| shape.hit(ray).is_some_and(|hit| hit.t > 1e-5))
+    }
     pub fn is_shadowed(&self, point: Vec3, light_position: Vec3) -> bool {
         // A point is in shadow when another shape is between the point and light.
         let (ray, distance) = shadow_ray(point, light_position);

@@ -7,7 +7,11 @@ use std::{env, fs, path::PathBuf, time::Instant};
 
 use glam::{Quat, Vec3};
 use ray_tracer::{
-    earth_scene::render_earth, mesh_demos::render_demos, obj_scene::ObjScene, render::render_scene,
+    earth_scene::render_earth,
+    ibl_scene::{run_ibl, IBL_USAGE},
+    mesh_demos::render_demos,
+    obj_scene::ObjScene,
+    render::render_scene,
 };
 use ray_tracer::{Camera, Film, Material, Plane, PointLight, Scene, Sphere, Transform};
 
@@ -298,9 +302,13 @@ fn run() -> Result<(), String> {
         return render_sphere_scenes().map_err(|error| format!("Sphere render failed: {error:?}"));
     }
     if arguments.len() == 1 && matches!(arguments[0].as_str(), "--help" | "-h") {
+        println!("{IBL_USAGE}\n");
         println!("Usage:\n  cargo run --release\n  cargo run --release -- --obj scene.obj [--obj another.obj] [--frame scene.obj] [--output renders] [--width 640] [--height 480]\n  cargo run --release -- --mesh-demos [--output renders] [--width 640] [--height 480]\n  cargo run --release -- --assignment [--output submission] [--width 1024] [--height 768]\n\nNo arguments renders the original sphere scenes.\nOBJ mode renders three views with three lights. Export Y-up, triangulated geometry with normals.\nRepeat --obj for separate objects with different materials; keep their shared scene coordinates.\nRepeat --frame with imported paths to frame only those objects, excluding a large backdrop.\nExisting mesh_view_1.png through mesh_view_3.png in the output directory are overwritten.");
         println!("\nTexture mapping Option 1:\n  cargo run --release -- --earth [--texture assets/earth-map.jpg] [--output renders] [--width 1024] [--height 768]\nEarth mode saves earth.png, overwriting an existing image with that name.\nWithout --texture, the bundled NASA Earth map is used.");
         return Ok(());
+    }
+    if arguments[0] == "--ibl" {
+        return run_ibl(&arguments[1..]);
     }
     let options = ObjRenderOptions::parse(&arguments)?;
     if options.earth {

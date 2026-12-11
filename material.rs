@@ -8,11 +8,19 @@ use glam::Vec3;
 use crate::{ray::Ray, shape::Intersection};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+pub enum IblSurface {
+    Matte,
+    Mirror(Vec3),
+    Glass { ior: f32 },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Material {
     pub diffuse: Vec3,
     pub specular: Vec3,
     pub shininess: f32,
     pub emission: Vec3,
+    pub ibl_surface: IblSurface,
 }
 
 impl Material {
@@ -24,6 +32,7 @@ impl Material {
             specular,
             shininess,
             emission: Vec3::ZERO,
+            ibl_surface: IblSurface::Matte,
         }
     }
 
@@ -31,6 +40,26 @@ impl Material {
     pub fn emissive(color: Vec3) -> Self {
         Self {
             emission: color,
+            ..Self::matte(Vec3::ZERO)
+        }
+    }
+
+    pub fn mirror(tint: Vec3) -> Self {
+        Self {
+            ibl_surface: IblSurface::Mirror(tint),
+            ..Self::new(Vec3::ZERO, tint, 128.0)
+        }
+    }
+
+    /// Clear, untinted dielectric for IBL, with air on the outside.
+    /// Panics if `ior` is not finite and strictly positive.
+    pub fn glass(ior: f32) -> Self {
+        assert!(
+            ior.is_finite() && ior > 0.0,
+            "glass IOR must be finite and positive"
+        );
+        Self {
+            ibl_surface: IblSurface::Glass { ior },
             ..Self::matte(Vec3::ZERO)
         }
     }

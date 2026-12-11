@@ -6,6 +6,7 @@ edition = "2021"
 [dependencies]
 glam = "0.30"
 image = "0.25"
+minifb = "0.29.1"
 
 [lib]
 name = "ray_tracer"

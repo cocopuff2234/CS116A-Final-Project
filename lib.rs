@@ -1,11 +1,16 @@
 // Expose the ray tracer modules through the library crate.
 pub mod camera;
 pub mod earth_scene;
+pub mod environment;
 pub mod film;
+pub mod ibl;
+pub mod ibl_scene;
 pub mod indexed_triangle;
+mod interactive;
 pub mod material;
 pub mod mesh_demos;
 pub mod obj;
+mod obj_material;
 pub mod obj_scene;
 pub mod plane;
 pub mod polymesh;

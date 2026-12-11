@@ -1,14 +1,18 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 3 - OBJ Reader
 // Reads triangle meshes with independent position and normal indices.
-// Materials, textures, lights, and cameras are not imported.
+// The textured loader also reads UVs and per-face materials.
 // -------------------------------------------------------------
-use std::{error::Error, fmt, fs, io, path::Path};
+use std::{collections::HashMap, error::Error, fmt, fs, io, path::Path};
 
-use glam::Vec3;
+use glam::{Vec2, Vec3};
 
 use crate::{
-    indexed_triangle::IndexedTriangle, material::Material, polymesh::Polymesh, shape::Transform,
+    indexed_triangle::IndexedTriangle,
+    material::Material,
+    obj_material::{load_materials, ObjSurface},
+    polymesh::{FaceSurface, Polymesh},
+    shape::Transform,
 };
 
 #[derive(Debug)]
@@ -56,6 +60,48 @@ pub fn parse_obj(
     transform: Transform,
     material: Material,
 ) -> Result<Polymesh, ObjError> {
+    parse_obj_impl(text, transform, material, None)
+}
+
+pub fn load_textured_obj(
+    path: impl AsRef<Path>,
+    texture_root: impl AsRef<Path>,
+    transform: Transform,
+    fallback: Material,
+) -> Result<Polymesh, ObjError> {
+    let path = path.as_ref();
+    let text = fs::read_to_string(path).map_err(ObjError::Io)?;
+    let libraries: Vec<_> = text
+        .lines()
+        .filter_map(|line| record_value(line, "mtllib"))
+        .collect();
+    let materials = load_materials(path, &libraries, texture_root.as_ref(), fallback);
+    parse_obj_impl(&text, transform, fallback, Some(materials))
+}
+
+fn record_value<'a>(line: &'a str, name: &str) -> Option<&'a str> {
+    let (record, value) = line
+        .split('#')
+        .next()?
+        .trim()
+        .split_once(char::is_whitespace)?;
+    (record == name)
+        .then(|| value.trim())
+        .filter(|value| !value.is_empty())
+}
+
+fn parse_obj_impl(
+    text: &str,
+    transform: Transform,
+    material: Material,
+    mut materials: Option<HashMap<String, ObjSurface>>,
+) -> Result<Polymesh, ObjError> {
+    let textured = materials.is_some();
+    let mut uvs = Vec::new();
+    let mut surfaces = Vec::new();
+    let mut surface_ids = HashMap::new();
+    let mut active_surface = None;
+    let mut face_surfaces = Vec::new();
     let mut vertices = Vec::new();
     let mut normals = Vec::new();
     let mut triangles = Vec::new();
@@ -73,6 +119,31 @@ pub fn parse_obj(
                 })?;
                 normals.push(normal);
             }
+            Some("vt") if textured => {
+                let mut uv = [0.0; 2];
+                for coord in &mut uv {
+                    *coord = words
+                        .next()
+                        .and_then(|part| part.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                        .ok_or_else(|| {
+                            parse_error(line_number, "expected two finite texture coordinates")
+                        })?;
+                }
+                uvs.push(Vec2::from_array(uv));
+            }
+            Some("usemtl") if textured => {
+                active_surface = record_value(line, "usemtl").and_then(|name| {
+                    if let Some(&id) = surface_ids.get(name) {
+                        return Some(id);
+                    }
+                    let surface = materials.as_mut()?.remove(name)?;
+                    let id = surfaces.len();
+                    surfaces.push(surface);
+                    surface_ids.insert(name, id);
+                    Some(id)
+                });
+            }
             Some("f") => {
                 let corners: Vec<&str> = words.collect();
                 if corners.len() != 3 {
@@ -83,6 +154,7 @@ pub fn parse_obj(
                 }
                 let mut vertex_indices = [0; 3];
                 let mut normal_indices = [0; 3];
+                let mut texture_indices = [None; 3];
                 for (corner, token) in corners.iter().enumerate() {
                     let parts: Vec<&str> = token.split('/').collect();
                     if parts.len() != 3 || parts[0].is_empty() || parts[2].is_empty() {
@@ -91,8 +163,10 @@ pub fn parse_obj(
                             "face corners must use v//vn or v/vt/vn; export vertex normals",
                         ));
                     }
-                    // Texture indices may be present, but texture data is not imported.
-                    if !parts[1].is_empty() {
+                    if textured && !parts[1].is_empty() {
+                        texture_indices[corner] =
+                            Some(parse_index(parts[1], uvs.len(), "texture", line_number)?);
+                    } else if !parts[1].is_empty() {
                         let texture_index = parts[1]
                             .parse::<isize>()
                             .map_err(|_| parse_error(line_number, "invalid texture index"))?;
@@ -106,15 +180,24 @@ pub fn parse_obj(
                         parse_index(parts[2], normals.len(), "normal", line_number)?;
                 }
                 triangles.push(IndexedTriangle::new(vertex_indices, normal_indices));
+                if textured {
+                    let uv = match texture_indices {
+                        [Some(a), Some(b), Some(c)] => Some([uvs[a], uvs[b], uvs[c]]),
+                        _ => None,
+                    };
+                    face_surfaces.push(active_surface.map(|surface| FaceSurface { surface, uv }));
+                }
             }
             // Ignore texture coordinates, groups, material declarations, and other records.
             _ => {}
         }
     }
 
-    Ok(Polymesh::new(
-        vertices, normals, triangles, transform, material,
-    ))
+    let mut mesh = Polymesh::new(vertices, normals, triangles, transform, material);
+    if textured {
+        mesh.set_surfaces(surfaces, face_surfaces);
+    }
+    Ok(mesh)
 }
 
 fn parse_vector<'a>(words: impl Iterator<Item = &'a str>, line: usize) -> Result<Vec3, ObjError> {
