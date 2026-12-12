@@ -278,7 +278,7 @@ impl Polymesh {
             for &index in &self.bvh.indices[first..first + node.count as usize] {
                 let index = index as usize;
                 if let Some(hit) = self.triangles[index].hit(ray, &self.verticies) {
-                    if closest.as_ref().map_or(true, |(best_index, best)| {
+                    if closest.as_ref().is_none_or(|(best_index, best)| {
                         hit.t < best.t || (hit.t == best.t && index < *best_index)
                     }) && self.sample_material(index, hit.weights).is_some()
                     {
@@ -481,7 +481,7 @@ mod tests {
             let mut linear: Option<(usize, TriangleHit)> = None;
             for (index, triangle) in mesh.triangles().iter().enumerate() {
                 if let Some(hit) = triangle.hit(&ray, mesh.verticies()) {
-                    if linear.as_ref().map_or(true, |(_, best)| hit.t < best.t) {
+                    if linear.as_ref().is_none_or(|(_, best)| hit.t < best.t) {
                         linear = Some((index, hit));
                     }
                 }

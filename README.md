@@ -1,14 +1,27 @@
-# CS116A Final Project — Image-Based Lighting with HDRI Maps
+# CS116A Final Project: Image-Based Lighting with an HDRI
 
-**Erik Thompson · CS116A · Approved project: lighting a modified character with a real HDR environment.**
+**Erik Thompson · Course instructor: Kevin Smith**
 
-A single **high-dynamic-range equirectangular panorama** lights Myrka, appears in reflections, and supplies the background. There are no point lights in the IBL render. The project extends the course Rust ray tracer; image decoding and windowing use crates, but the ray tracing, diffuse sampling, reflection, refraction, and tone mapping are implemented here.
+I wanted to see what a character from an animated movie might look like in a real place. I adapted an existing character in Blender and rendered her in front of Berlin's Konzerthaus. My Stage 4 ray tracer could use an image to color a surface. For this project, I made it use an image to **light the scene**.
 
-![Myrka at Konzerthaus, lit by the Konzerthaus HDRI](submission/final-project/hero.png)
+![Myrka in front of the Konzerthaus steps](submission/final-project/hero.png)
 
-## Build and run
+## What I did
 
-From the repository root, with stable Rust and Cargo:
+- **In Blender:** I selected the hips and legs, duplicated the faces, and separated them into a jeans object. I trimmed the cuffs, removed the shoe from the original body, and gave the jeans a dark indigo color. I exported the body and jeans separately and offset the jeans slightly so the two surfaces didn't overlap.
+- **In Rust:** I loaded the 360° Konzerthaus HDRI and used it as both the background and the light source. The character render uses no point lights. The red carpet and stairs are part of the panorama, not geometry. A shadow catcher darkens the pavement near the planted foot without covering the photo.
+
+## How the IBL works
+
+1. **Look up the HDRI.** In [`environment.rs`](environment.rs), I use `atan2` and `acos` to turn a ray direction into a spot on the panorama. If a camera ray misses, that lookup gives the background color. The HDR values are kept in floating point, so highlights can be brighter than 1.
+2. **Shade the hit.** In [`ibl.rs`](ibl.rs), a matte surface samples directions above it. If a ray escapes, the renderer reads the HDRI in that direction and multiplies it by the base color. Blocked rays add no environment light. The mirror and glass demo looks up the environment through reflected and refracted rays instead. The glass uses Snell's law, Schlick Fresnel, and total internal reflection.
+3. **Save the image.** I average samples before applying exposure, Reinhard tone mapping (`c / (1 + c)`), and display gamma in [`film.rs`](film.rs). Without tone mapping, some of the reflected sky turns solid white in the PNG.
+
+This builds on **Lecture 17: Image-Based Lighting**, plus texture mapping, sampling, refraction, and mesh rendering. [`obj.rs`](obj.rs) and [`obj_material.rs`](obj_material.rs) load the mesh and its textures. [`polymesh.rs`](polymesh.rs) uses a BVH to speed up triangle hits, and [`interactive.rs`](interactive.rs) refines the preview when the camera stops moving.
+
+## Run it
+
+From the project folder with stable Rust and Cargo:
 
 ```sh
 cargo test --locked --all-targets
@@ -16,156 +29,58 @@ cargo run --release --locked -- --ibl --output target/ibl-demo
 cargo run --release --locked -- --ibl --interactive
 ```
 
-These commands need no external scene assets: the demo generates a test panorama and mirror, glass, and matte spheres. The viewer needs a desktop windowing session. **Left-drag** orbits, **scroll** changes the lens field of view, **R** resets, and **Esc** closes the viewer. The still command writes `target/ibl-demo/ibl.png`.
+These commands don't need a download. The built-in scene has mirror, glass, and matte spheres under a generated test panorama. In the viewer, **left-drag** to orbit, **scroll** to zoom the model and background together, **R** to reset, and **Esc** to close. The still command saves `target/ibl-demo/ibl.png`.
 
-### Use a real HDRI and reproduce the comparisons
+### Use the Konzerthaus HDRI
 
-Download Greg Zaal's CC0 [Konzerthaus 4K Radiance HDR](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/konzerthaus_4k.hdr) ([Poly Haven asset page](https://polyhaven.com/a/konzerthaus)) and save it as `konzerthaus_4k.hdr` in the repository root. Then run:
+Download the [4K Radiance HDR file](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/konzerthaus_4k.hdr) and save it as `konzerthaus_4k.hdr` in the project folder. Then run:
 
 ```sh
-cargo run --release --locked -- --ibl --hdr konzerthaus_4k.hdr --evidence --width 960 --height 540 --samples 96 --output submission/final-project
+cargo run --release --locked -- --ibl --hdr konzerthaus_4k.hdr --evidence --width 960 --height 540 --samples 96 --output target/ibl-evidence
 ```
 
-| Submission image | What it demonstrates |
-| --- | --- |
-| [Hero: Myrka at Konzerthaus](submission/final-project/hero.png) | The modified character composited into the HDR panorama, with a contact shadow and separate indigo jeans. |
-| [Before: original point-light shading](submission/final-project/point-light.png) | The same sphere geometry, camera, and 960 × 540 framing, but with a point light, flat background, and the legacy shader. |
-| [After: HDRI-only lighting](submission/final-project/ibl.png) | The panorama lights the diffuse sphere and appears in the mirror and through the glass. |
-| [Artifact: raw HDR clipping](submission/final-project/hdr-clipped.png) | The same linear render as the “after” image, written directly to PNG channels. The reflected sky clips to white. The “after” image fixes the artifact using exposure, Reinhard tone mapping, and display gamma. |
+- [Point-light render](submission/final-project/point-light.png): the old lighting, with a flat background.
+- [HDRI render](submission/final-project/ibl.png): same spheres and camera, but the panorama provides the light. The mirror shows the plaza, the glass bends the view, and the matte sphere gets light from many directions.
+- [Clipped HDR render](submission/final-project/hdr-clipped.png): the same HDR samples saved without tone mapping. Compare the reflected sky with the HDRI render.
 
-`--hdr` preserves Radiance values above 1. `--panorama` accepts an ordinary PNG or JPEG for experimentation, but it cannot recover real HDR highlights. `--exposure` is in stops, and `--yaw` rotates the same map for lighting, reflections, and the backdrop.
+`--exposure` is in stops. `--yaw` rotates the light and background together. `--panorama` also accepts a PNG or JPEG, but those files don't have the highlight range of a real HDRI.
 
-### Reproduce the character shot
+### Recreate the character render
 
-Use Y-up, triangulated Wavefront OBJ exports with UVs and normals. Place the edited body OBJ and its MTL in `myrka/`, along with `myrka-jeans.obj` and the `textures/` directory. Export body and jeans in the same coordinates, with the shoe removed from the body. The jeans initially overlapped the body, so the hero uses a separate jeans copy offset outward by 0.012 model units. To reproduce that copy from the unoffset export, run the included helper with Node.js:
+The character render needs my edited exports and textures, which aren't bundled in this repo. The original Sketchfab model doesn't have the jeans edits. Export the edited body and jeans separately as **Y-up, triangulated OBJs with normals and UVs**, keeping both in the same coordinates. Put `myrka-body.obj`, `myrka-body.mtl`, `myrka-jeans.obj`, and `textures/` in `myrka/`. With Node.js and the HDRI from above:
 
 ```sh
 node submission/final-project/offset-jeans.cjs myrka/myrka-jeans.obj myrka/myrka-jeans-preview.obj
 cargo run --release --locked -- --ibl --shadow-catcher --hdr konzerthaus_4k.hdr --obj myrka/myrka-body.obj --obj-textures myrka/textures --obj myrka/myrka-jeans-preview.obj --obj-color 243C63 --subject-scale 0.6 --fov 68 --width 840 --height 700 --samples 128 --exposure 0.75 --output target/myrka-hero
 ```
 
-**Character credit:** [RavenWolf (Free Blender Model)](https://sketchfab.com/3d-models/ravenwolf-free-blender-model-eba3906091264739b3f062dbef3942d9) by [kayla fox](https://sketchfab.com/kaylafox), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source archive contains `WolfGirlSketchfab.obj`, its MTL, and textures. Erik Thompson adapted it in Blender by adding jeans, removing the shoe, and changing colors. The original listing does not contain those edits; the edited exports and texture pack are still local and need to be included or linked separately for the grader. `EarFloof_Text.png` is missing from the supplied texture pack, so its material uses a fallback color. The procedural sphere demo and all comparison images are reproducible without Myrka.
+The helper makes the `0.012`-unit jeans offset without editing the original OBJ. It won't overwrite an existing output file. Add `--interactive` to open the same scene in the viewer. `EarFloof_Text.png` wasn't in the supplied texture pack, so that material uses a fallback color.
 
-## Technique and course connections
+## Render results
 
-- **Lecture 17: Image-Based Lighting; Texture Mapping.** [`environment.rs`](environment.rs) maps a unit ray direction to equirectangular UVs using `atan2` and `acos`, then filters the float-valued HDR texels. A ray that misses returns the radiance in that direction.
-- **Sampling and Distributed Ray Tracing; Refraction.** [`ibl.rs`](ibl.rs) uses cosine-weighted hemisphere samples for diffuse illumination, shadow rays for visibility, and reflected or refracted rays for specular surfaces. Glass uses Snell's law, Schlick Fresnel, and total internal reflection. The renderer averages samples in linear RGB before [`film.rs`](film.rs) maps each exposed channel `c` to `c / (1 + c)` and applies display gamma.
-- **Meshes, Mesh Rendering, Texture Mapping, and BVHs.** [`obj.rs`](obj.rs) and [`obj_material.rs`](obj_material.rs) load geometry and UV materials. [`polymesh.rs`](polymesh.rs) accelerates the character's triangle intersections. [`ibl_scene.rs`](ibl_scene.rs) assembles the scene, and [`interactive.rs`](interactive.rs) progressively refines the preview after input stops. The shadow catcher darkens the visible photograph near contact; it does not replace the photographed paving with an opaque plane.
+I measured tracing time on Windows with a release build, an **Intel Core Ultra 5 225F**, and **one tracing thread**. These are single runs and don't include loading assets, building the BVH, or saving the PNG.
 
-### Measurement
-
-Single run per row on Windows, release build, **Intel Core Ultra 5 225F**, **one tracing thread**. Timing is the program's `IBL tracing` duration; it excludes map loading, mesh and BVH construction, and PNG writing.
-
-| Scene | Resolution | Samples/pixel | Mesh triangles | Trace time |
+| Scene | Resolution | Samples per pixel | Mesh triangles | Trace time |
 | --- | ---: | ---: | ---: | ---: |
-| Konzerthaus sphere comparison | 960 × 540 | 96 | 0 (analytic spheres and plane) | 14.812 s |
-| Myrka hero | 840 × 700 | 128 | 105,897 | 16.889 s |
+| Sphere comparison | 960 × 540 | 96 | 0 (analytic shapes) | 14.812 s |
+| Myrka at Konzerthaus | 840 × 700 | 128 | 105,897 | 16.889 s |
 
-### Academic references
+## Sources from the poster
 
-### Commands
+1. A. G. Voloboi, V. A. Galaktionov, E. A. Kopylov, and L. Z. Shapiro, “Simulation of Natural Daylight Illumination Determined by a High Dynamic Range Image,” *Programming and Computer Software*, 32(5), pp. 284–297, 2006. [DOI](https://doi.org/10.1134/S0361768806050057). This explains how an HDR image describes incoming light from many directions, unlike a point light.
+2. Chong Deng, “HDRI and Image Based Lighting,” MSc project, National Centre for Computer Animation, Bournemouth University, 2011. [PDF](https://nccastaff.bournemouth.ac.uk/jmacey/MastersProject/MSc11/Chong/CDeng_HDRIandIBL.pdf). I used this as background for how an HDR map can bring the lighting of a real place into a virtual scene.
+3. Erik Reinhard, Michael Stark, Peter Shirley, and James Ferwerda, “Photographic Tone Reproduction for Digital Images,” *ACM Transactions on Graphics*, 21(3), pp. 267–276, 2002. [DOI](https://doi.org/10.1145/566654.566575). I used the simple Reinhard curve to keep bright areas from clipping in the final image.
 
-Run commands from the project directory with a working Rust/Cargo installation.
+### Asset credits
 
-```sh
-cargo test --all-targets
-cargo run --release -- --help
-```
+- [Konzerthaus](https://polyhaven.com/a/konzerthaus) by **Greg Zaal**, Poly Haven, CC0.
+- [RavenWolf (Free Blender Model)](https://sketchfab.com/3d-models/ravenwolf-free-blender-model-eba3906091264739b3f062dbef3942d9) by **kayla fox**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). My changes were the jeans, shoe removal, and color edits.
 
-Once `scene.obj` has been exported, start with a small preview:
+## Earlier ray tracer modes
 
-```sh
-cargo run --release -- --obj scene.obj --output previews --width 320 --height 240
-```
-
-Render a larger set of images:
+The old point-lit renders still work. This OBJ mode frames the given objects and renders three views. Repeat `--frame` for only the objects you want the camera to frame; the others still render. Unlike `--ibl --obj-textures`, it doesn't load MTL files or textures. Use `--help` for the other coursework modes.
 
 ```sh
-cargo run --release -- --obj scene.obj --output renders --width 1024 --height 768
+cargo run --release --locked
+cargo run --release --locked -- --obj vase.obj --obj table.obj --obj backdrop.obj --frame vase.obj --frame table.obj --output target/mesh-preview
 ```
-
-Both commands produce `mesh_view_1.png`, `mesh_view_2.png`, and `mesh_view_3.png`
-in the chosen directory. Existing files with those names are overwritten. The
-default size is 640 × 480 and the default directory is `renders`.
-
-To give the vase, table, and backdrop different materials, export them separately
-with their shared world-space placement intact:
-
-```sh
-cargo run --release -- --obj vase.obj --obj table.obj --obj backdrop.obj --output renders
-```
-
-Materials are assigned in argument order: terracotta, brown, then gray-blue. One
-combined OBJ gets one material. OBJ object/group names and MTL files are ignored.
-Do not recenter individual objects when exporting separate files.
-
-With no command-line arguments, the original five sphere scenes are still rendered:
-
-```sh
-cargo run --release
-```
-
-### Blender export checklist
-
-1. Create the vase, table, and backdrop. The BVH accelerates camera and shadow rays.
-2. Set smooth/hard shading deliberately, and check that face normals point outward.
-   The importer uses the exported normals rather than recomputing them.
-3. Triangulate every exported face, using the exporter option or a Triangulate
-   modifier. Quads and n-gons are rejected, not automatically triangulated.
-4. Export Wavefront OBJ with normals enabled. Faces must contain `v//vn` or
-   `v/vt/vn` references. Texture indices may be present but are ignored.
-5. Export with **Y up** (for Blender, typically Forward **-Z**, Up **Y**) so the
-   geometry matches the renderer's `Vec3::Y` camera-up convention. Include object
-   transforms in the export and preserve relative placement.
-6. Export selected mesh objects only. Lights and cameras are recreated in Rust;
-   exporting them will not transfer their settings to this renderer.
-
-The reader accepts positive one-based indices and negative relative indices.
-Referenced positions and normals must appear before the face that uses them.
-Malformed data reports a line number. Vertices use exactly three finite coordinates;
-normals must be finite and nonzero. Missing normals are an error.
-
-### Where to adjust the scene
-
-- `indexed_triangle.rs`: triangle indices, triangle hit test, interpolated normals.
-- `polymesh.rs`: mesh storage, transforms, nearest triangle search, material.
-- `obj.rs`: OBJ file reading, parsing, and error reporting.
-- `obj_scene.rs`: material palette, three lights, bounds-based camera framing,
-  and three camera offsets.
-- `main.rs`: command-line arguments, image resolution, and output filenames.
-
-The default cameras frame **all imported geometry**. To exclude a large backdrop
-from framing while still rendering it, repeat `--frame` for the subject files:
-
-```sh
-cargo run --release -- --obj vase.obj --obj table.obj --obj backdrop.obj --frame vase.obj --frame table.obj --output previews --width 640 --height 480
-```
-
-Each `--frame` path must also appear as an `--obj` path. Without `--frame`, all
-imported meshes affect framing. Framing also determines the light placement scale.
-The three cameras view the scene from negative Z, with front lights on that side;
-a backdrop behind the subject should be on positive Z in renderer coordinates.
-You can customize `ObjScene.target`, `radius`, and camera offsets in `obj_scene.rs`
-for artistic composition. Auto-framing does not import Blender's camera setup.
-The lights stay fixed while the three camera views render.
-
-### Historical mesh assignment notes
-
-Rust infrastructure does not replace rendering and recording the assignment's
-examples. You still need to render a verified public-domain/CC0 model, create and
-export your modeled scene, produce the three final views, and record the demo.
-The assignment also asks for hardcoded hard-edge/smooth-edge render tests; those
-have intentionally not been added in this implementation pass.
-
-## Validation status
-
-Unit tests cover triangle hits, interpolation, mesh transforms, OBJ parsing,
-scene setup, small in-memory renders, and command-line argument validation.
-Validated on Windows with the stable MSVC Rust toolchain and Visual Studio 2022
-C++ Build Tools: `cargo test --all-targets --locked` passed all 88 tests.
-`cargo run --locked -- --help` also compiled and ran successfully. Three 640 × 480
-previews of the exported Blender scene were rendered and inspected. Final-resolution
-renders and any subsequent model edits still need visual validation.
-
-Rustup, Cargo, rustfmt, Clippy, and rust-analyzer are installed. Restart Zed and
-open a new terminal after installation so the updated Cargo PATH is available.

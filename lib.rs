@@ -1,4 +1,3 @@
-// Expose the ray tracer modules through the library crate.
 pub mod camera;
 pub mod earth_scene;
 pub mod environment;

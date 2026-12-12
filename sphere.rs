@@ -1,8 +1,6 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 2 - Sphere Shape
-// The code below shows my updated sphere implementation.
 // A sphere is intersected in its local unit-sphere coordinates.
-// -------------------------------------------------------------
 use std::sync::Arc;
 
 use glam::Vec3;
@@ -24,8 +22,6 @@ pub struct Sphere {
 }
 
 impl Sphere {
-    // Constructor: takes a center, radius, and color.
-    // This also creates a default material for the sphere.
     pub fn new(center: Vec3, radius: f32, color: Vec3) -> Self {
         assert!(radius > 0.0);
         Self {
@@ -38,7 +34,6 @@ impl Sphere {
         }
     }
     pub fn with_material(transform: Transform, material: Material) -> Self {
-        // Constructor used when the material and transform are supplied separately.
         Self {
             center: transform.translation,
             radius: transform.scale.x,
@@ -59,7 +54,6 @@ impl Sphere {
 
 impl Shape for Sphere {
     fn hit(&self, ray: &Ray) -> Option<Intersection> {
-        // Transform the ray into object space before solving the sphere equation.
         let inverse = self.transform.inverse();
         let origin = inverse.transform_point3(ray.origin());
         let direction = inverse.transform_vector3(ray.direction());
@@ -81,7 +75,6 @@ impl Shape for Sphere {
         if !t.is_finite() {
             return None;
         }
-        // Use the nearest nonnegative root and calculate the local normal.
         let local_point = origin + t * direction;
         // Only replace diffuse: specular color and shininess stay unchanged.
         // Object-space coordinates keep the image attached under any transform.

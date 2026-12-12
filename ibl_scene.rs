@@ -40,7 +40,7 @@ pub const IBL_USAGE: &str = "Image-based lighting:\n  \
     Export triangulated, Y-up text OBJ with normals and include UVs for textures.";
 
 const VERTICAL_FOV: f32 = 45.0;
-const SEED: u64 = 0x116a_1b1;
+const SEED: u64 = 0x0116_a1b1;
 const OBJ_EXPORT_HINT: &str =
     "Export a low-poly, triangulated, Y-up Wavefront OBJ (plain text) with vertex normals. Textures are ignored.";
 
@@ -201,7 +201,7 @@ fn parse_srgb_hex(value: &str) -> Result<Vec3, String> {
     Ok(Vec3::new(linear(16), linear(8), linear(0)))
 }
 
-/// Render the IBL scene to `ibl.png`. `args` starts after the `--ibl` flag.
+/// Run the IBL viewer or save a still. `args` starts after `--ibl`.
 pub fn run_ibl(args: &[String]) -> Result<(), String> {
     if matches!(args, [flag] if flag == "--help" || flag == "-h") {
         println!("{IBL_USAGE}");

@@ -1,14 +1,8 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 1 - Ray Tracer
-// The code below shows my implementation of the camera struct,
-// including a constructor and accessor methods.
-// -------------------------------------------------------------
-// first, import necessary libraries
 use crate::ray::Ray;
 use glam::Vec3;
 
-// Implement the camera struct, defining eye, forward, up, right,
-// aspect_ratio, fov, half_width, and half_height as members.
 pub struct Camera {
     eye: Vec3,
     forward: Vec3,
@@ -21,8 +15,6 @@ pub struct Camera {
 }
 
 impl Camera {
-    // Constructor: takes eye, target, up, fov, and aspect_ratio
-    // as parameters and returns an instance of itself.
     pub fn new(eye: Vec3, target: Vec3, up_hint: Vec3, fov: f32, aspect_ratio: f32) -> Self {
         assert!(aspect_ratio > 0.0 && fov > 0.0 && fov < 180.0);
 
@@ -53,32 +45,26 @@ impl Camera {
         Ray::new(self.eye, self.forward + x * self.right + y * self.up)
     }
 
-    // Accessor for eye
     pub fn eye(&self) -> Vec3 {
         self.eye
     }
 
-    // Accessor for forward
     pub fn forward(&self) -> Vec3 {
         self.forward
     }
 
-    // Accessor for up
     pub fn up(&self) -> Vec3 {
         self.up
     }
 
-    // Accessor for right
     pub fn right(&self) -> Vec3 {
         self.right
     }
 
-    // Accessor for aspect_ratio
     pub fn aspect_ratio(&self) -> f32 {
         self.aspect_ratio
     }
 
-    // Accessor for fov
     pub fn fov(&self) -> f32 {
         self.fov
     }

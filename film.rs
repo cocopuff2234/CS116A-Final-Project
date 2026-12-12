@@ -1,9 +1,5 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 1 - Ray Tracer
-// The code below shows my implementation of the Film struct,
-// including a constructor and accessor methods.
-// -------------------------------------------------------------
-// first, import necessary libraries
 
 use glam::Vec3;
 use image::{ImageBuffer, ImageError, Rgb};
@@ -26,12 +22,10 @@ pub struct Film {
 }
 
 impl Film {
-    // Create a black film.
     pub fn new(width: u32, height: u32) -> Self {
         Self::with_background(width, height, Vec3::ZERO)
     }
 
-    // Create a film filled with one color.
     pub fn with_background(width: u32, height: u32, background: Vec3) -> Self {
         Self {
             width,
@@ -40,12 +34,10 @@ impl Film {
         }
     }
 
-    // Return the film width in pixels.
     pub fn width(&self) -> u32 {
         self.width
     }
 
-    // Return the film height in pixels.
     pub fn height(&self) -> u32 {
         self.height
     }

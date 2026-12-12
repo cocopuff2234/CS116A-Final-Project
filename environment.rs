@@ -53,7 +53,6 @@ impl EnvMap {
     /// Decode a Radiance HDR panorama into linear RGB without clipping to [0, 1].
     pub fn load(path: impl AsRef<Path>) -> Result<Self, EnvMapError> {
         let reader = BufReader::new(File::open(path).map_err(ImageError::from)?);
-        // The Radiance decoder produces RGB32F, so this extracts the float buffer.
         let image = ImageReader::with_format(reader, ImageFormat::Hdr)
             .decode()?
             .into_rgb32f();

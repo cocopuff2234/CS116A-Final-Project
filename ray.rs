@@ -1,26 +1,13 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 1 - Rays
-// The code below shows my implementation of the ray struct,
-// including a constructor, accessor methods, and methods for
-// transformations and evaluating at a point. Also included are
-// 5 test functions to ensure the code works as intended.
-// -------------------------------------------------------------
-// First, import the library needed to implement struct members
-// and associated functions.
 use glam::{Mat4, Vec3};
 
-// Define struct, ray, along with members origin and direction,
-// both of which are of the type Vec3.
 pub struct Ray {
     origin: Vec3,
     direction: Vec3,
 }
 
-// IMPLement functionality for ray. Constructor, accessor, and
-// functionality methods.
 impl Ray {
-    // Constructor, new: takes two Vec3's: origin & direction
-    // and returns an instance of itself.
     pub fn new(origin: Vec3, direction: Vec3) -> Self {
         Self {
             origin,
@@ -28,26 +15,18 @@ impl Ray {
         }
     }
 
-    // Accessor for origin, takes a ray and returns its origin.
     pub fn origin(&self) -> Vec3 {
         self.origin
     }
 
-    // Accessor for origin, take a ray and returns its direction.
     pub fn direction(&self) -> Vec3 {
         self.direction
     }
 
-    // eval_point: takes a ray and applies the parametric equation:
-    // P(t) = origin + t * direction, to track the point as a function
-    // of time.
     pub fn eval_point(&self, t: f32) -> Vec3 {
         self.origin + t * self.direction
     }
 
-    // transform: takes a ray and a 4x4 matrix to transform its position
-    // and direction. transform_point3 and transform_vector3 are
-    // methods from the library used to computed the transformation.
     pub fn transform(&self, matrix: Mat4) -> Ray {
         Ray {
             origin: matrix.transform_point3(self.origin),

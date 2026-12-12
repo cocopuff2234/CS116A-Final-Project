@@ -1,8 +1,5 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 2 - Materials and Lighting
-// The code below shows my implementation of the material structure,
-// point light structure, and Blinn-Phong shading calculations.
-// -------------------------------------------------------------
 use glam::Vec3;
 
 use crate::{ray::Ray, shape::Intersection};
@@ -24,7 +21,6 @@ pub struct Material {
 }
 
 impl Material {
-    // Constructor: takes diffuse color, specular color, and shininess.
     pub fn new(diffuse: Vec3, specular: Vec3, shininess: f32) -> Self {
         assert!(shininess >= 0.0);
         Self {
@@ -36,7 +32,7 @@ impl Material {
         }
     }
 
-    ///  visible light source.
+    /// A visible emitter that does not add a point light.
     pub fn emissive(color: Vec3) -> Self {
         Self {
             emission: color,
@@ -65,7 +61,6 @@ impl Material {
     }
 
     pub fn matte(diffuse: Vec3) -> Self {
-        // A matte material has no specular reflection and is used for Lambert shading.
         Self::new(diffuse, Vec3::ZERO, 1.0)
     }
 }
@@ -78,7 +73,6 @@ pub struct PointLight {
 }
 
 impl PointLight {
-    // Constructor: takes a position, color, and intensity for a point light.
     pub fn new(position: Vec3, color: Vec3, intensity: f32) -> Self {
         Self {
             position,
@@ -98,7 +92,6 @@ where
     if hit.material.diffuse == Vec3::ZERO && hit.material.specular == Vec3::ZERO {
         return color;
     }
-    // Loop through every light and add its diffuse and specular contribution.
     for light in lights {
         if is_shadowed(hit.point + hit.normal * 1e-4, light.position) {
             continue;
@@ -123,7 +116,6 @@ where
 }
 
 pub fn shadow_ray(point: Vec3, light_position: Vec3) -> (Ray, f32) {
-    // Return the shadow ray and the distance to the light for hard-shadow testing.
     let to_light = light_position - point;
     (Ray::new(point, to_light), to_light.length())
 }

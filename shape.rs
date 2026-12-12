@@ -1,8 +1,5 @@
 // Erik Thompson, CS116A, Professor Smith
 // Assignment 2 - Shape Architecture
-// The code below shows my implementation of the common shape structure.
-// Each shape stores a transform and implements its own hit method.
-// -------------------------------------------------------------
 use glam::{Mat4, Quat, Vec3};
 
 use crate::{material::Material, ray::Ray};
@@ -21,7 +18,6 @@ impl Default for Transform {
 }
 
 impl Transform {
-    // Return an identity transform with no translation, rotation, or scale.
     pub fn identity() -> Self {
         Self {
             translation: Vec3::ZERO,
@@ -38,11 +34,9 @@ impl Transform {
         }
     }
     pub fn matrix(&self) -> Mat4 {
-        // Build the matrix used to move an object into the scene.
         Mat4::from_scale_rotation_translation(self.scale, self.rotation, self.translation)
     }
     pub fn inverse(&self) -> Mat4 {
-        // Build the inverse matrix used to move a ray into object space.
         self.matrix().inverse()
     }
 }
@@ -57,7 +51,6 @@ pub struct Intersection {
 }
 
 pub trait Shape {
-    // Each shape supplies its own hit test implementation.
     fn hit(&self, ray: &Ray) -> Option<Intersection>;
     fn material(&self) -> Material;
     fn transform(&self) -> Transform;

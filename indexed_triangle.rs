@@ -2,7 +2,6 @@
 // Assignment 3 - Indexed Triangle
 // Each triangle references positions and normals stored by a mesh.
 // The hit test returns the ray parameter and barycentric weights.
-// -------------------------------------------------------------
 use glam::Vec3;
 
 use crate::ray::Ray;
@@ -26,7 +25,6 @@ impl IndexedTriangle {
         }
     }
 
-    // Retrieves the triangle's three positions from the mesh's vertex array.
     pub fn verticies(&self, positions: &[Vec3]) -> [Vec3; 3] {
         [
             positions[self.vertex_indices[0]],
@@ -109,7 +107,9 @@ mod tests {
         let positions = [Vec3::ZERO, Vec3::X, Vec3::Y];
         let triangle = IndexedTriangle::new([0, 1, 2], [0, 0, 0]);
         for point in [Vec3::ZERO, Vec3::X, Vec3::Y, Vec3::new(0.5, 0.5, 0.0)] {
-            assert!(triangle.hit(&Ray::new(point + Vec3::Z, -Vec3::Z), &positions).is_some());
+            assert!(triangle
+                .hit(&Ray::new(point + Vec3::Z, -Vec3::Z), &positions)
+                .is_some());
         }
     }
 
@@ -139,6 +139,8 @@ mod tests {
     fn triangle_hit_rejects_degenerate_triangle() {
         let triangle = IndexedTriangle::new([0, 1, 2], [0, 0, 0]);
         let positions = [Vec3::ZERO, Vec3::X, 2.0 * Vec3::X];
-        assert!(triangle.hit(&Ray::new(Vec3::Z, -Vec3::Z), &positions).is_none());
+        assert!(triangle
+            .hit(&Ray::new(Vec3::Z, -Vec3::Z), &positions)
+            .is_none());
     }
 }

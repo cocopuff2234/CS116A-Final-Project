@@ -2,7 +2,6 @@
 // Assignments 2 and 3 - Main Program
 // With no arguments, renders the original five sphere scenes.
 // With --obj, renders imported meshes from three camera angles.
-// -------------------------------------------------------------
 use std::{env, fs, path::PathBuf, time::Instant};
 
 use glam::{Quat, Vec3};
@@ -19,7 +18,6 @@ const WIDTH: u32 = 1024;
 const HEIGHT: u32 = 768;
 
 fn make_scene(mode: usize) -> Scene {
-    // Change the lighting and materials for each  image.
     let background = match mode {
         1 => Vec3::new(0.015, 0.02, 0.045),
         2 => Vec3::new(0.055, 0.035, 0.02),
@@ -30,7 +28,6 @@ fn make_scene(mode: usize) -> Scene {
     let floor_material = Material::new(Vec3::new(0.32, 0.34, 0.38), Vec3::splat(0.15), 24.0);
     scene.add_shape(Plane::new(Transform::identity(), floor_material));
 
-    // Colors used by the images that contain different colored spheres.
     let colors = [
         Vec3::new(0.90, 0.12, 0.08),
         Vec3::new(0.08, 0.42, 0.95),
@@ -44,7 +41,6 @@ fn make_scene(mode: usize) -> Scene {
         [48.0; 4]
     };
     let same_color = Vec3::new(0.26, 0.62, 0.95);
-    // Give every sphere a different position and size.
     // The y position equals the radius so that each sphere rests on the plane.
     let positions = [
         Vec3::new(-3.00, 0.85, -4.3),
