@@ -1,0 +1,225 @@
+# Blender 5.2.1 LTS MTL File: 'myrka-working.blend'
+# www.blender.org
+
+newmtl Arm_Warmers
+Ns 9.111576
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Bump -bm 1.000000 textures/JumpernormalMoreloweres.png
+
+newmtl Beanie
+Ns 34.731403
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd source-textures/Beanie_Text.png
+map_Bump -bm 1.000000 source-textures/Beanie_N.png
+
+newmtl Blush
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd source-textures/Blush_Text.png
+map_d source-textures/Blush_Text.png
+
+newmtl BodyMAT
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Bump -bm 1.000000 source-textures/FemBody_N.png
+
+newmtl CandyBracelet
+Ns 581.924744
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd textures/CandyBracelet_TEXT.png
+
+newmtl Collar
+Ns 885.309875
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_refl source-textures/Collar_Metallic.png
+
+newmtl Converse
+Ka 1.000000 1.000000 1.000000
+Kd 0.005347 0.000000 0.307818
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns textures/Converse_Rough.png
+map_refl textures/Converse_Metallic.png
+map_Bump -bm 1.000000 textures/Converse_Normal.png
+
+newmtl EyeMAT
+Ns 1000.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.270517 0.270517 0.270517
+Ks 0.500000 0.500000 0.500000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Ke source-textures/Eye_E.png
+map_Bump -bm 1.000000 textures/Eye_N.png
+
+newmtl Eyeglass
+Ns 997.752380
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.133487
+illum 6
+
+newmtl FemaleUnderwear
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd source-textures/FemaleUnderwearHeart_Text.png
+map_Bump -bm 1.000000 textures/FemaleUnderwear_Normal.png
+
+newmtl Glasses
+Ns 753.739685
+Ka 1.000000 1.000000 1.000000
+Kd 0.014347 0.014347 0.014347
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Hair.001
+Ns 471.095062
+Ka 1.000000 1.000000 1.000000
+Kd 0.016141 0.526062 0.596176
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_d source-textures/HairP_Text.png
+map_Bump -bm 0.300000 textures/HairSquaqshed_N.png
+
+newmtl HairClips
+Ns 791.643616
+Ka 1.000000 1.000000 1.000000
+Kd 0.800774 0.695101 0.658982
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Head
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Bump -bm 1.000000 source-textures/Head_N.png
+
+newmtl Ipod
+Ns 859.834839
+Ka 0.709091 0.709091 0.709091
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd source-textures/ipod.png
+map_Ke source-textures/ipod_E.png
+
+newmtl Material.045
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd textures/EarFloof_Text.png
+map_d textures/EarFloof_Text.png
+
+newmtl Metal
+Ns 680.199768
+Ka 0.896907 0.896907 0.896907
+Kd 0.513696 0.513696 0.513696
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+
+newmtl Planti4Legs_MAT.001
+Ns 0.000000
+Ka 0.253846 0.253846 0.253846
+Kd 0.000000 0.002732 0.039546
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 3
+
+newmtl Singlet
+Ns 92.491219
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd source-textures/WolfSinglet_Text.png
+map_Bump -bm 0.460000 textures/Jumpernormal.png
+
+newmtl Tail
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Bump -bm 1.000000 source-textures/Tail_N.png
+
+newmtl ToonTeethMAT.001
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd source-textures/TeethToon_TEXT.png
+map_Ns textures/ToonTeeth_R.png
+map_refl textures/teeth_met.png

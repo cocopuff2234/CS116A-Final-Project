@@ -33,10 +33,10 @@ These commands don't need a download. The built-in scene has mirror, glass, and 
 
 ### Use the Konzerthaus HDRI
 
-Download the [4K Radiance HDR file](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/konzerthaus_4k.hdr) and save it as `konzerthaus_4k.hdr` in the project folder. Then run:
+The [4K Konzerthaus HDRI](assets/konzerthaus_4k.hdr) is included. To remake the sphere comparison:
 
 ```sh
-cargo run --release --locked -- --ibl --hdr konzerthaus_4k.hdr --evidence --width 960 --height 540 --samples 96 --output target/ibl-evidence
+cargo run --release --locked -- --ibl --hdr assets/konzerthaus_4k.hdr --evidence --width 960 --height 540 --samples 96 --output target/ibl-evidence
 ```
 
 - [Point-light render](submission/final-project/point-light.png): the old lighting, with a flat background.
@@ -47,14 +47,13 @@ cargo run --release --locked -- --ibl --hdr konzerthaus_4k.hdr --evidence --widt
 
 ### Recreate the character render
 
-The character render needs my edited exports and textures, which aren't bundled in this repo. The original Sketchfab model doesn't have the jeans edits. Export the edited body and jeans separately as **Y-up, triangulated OBJs with normals and UVs**, keeping both in the same coordinates. Put `myrka-body.obj`, `myrka-body.mtl`, `myrka-jeans.obj`, and `textures/` in `myrka/`. With Node.js and the HDRI from above:
+My edited [Blender file](assets/myrka/myrka-working.blend), OBJ/MTL exports, and textures are in [`assets/myrka/`](assets/myrka/). The exports are ready to render; you don't need Blender or Node.js to run this command:
 
 ```sh
-node submission/final-project/offset-jeans.cjs myrka/myrka-jeans.obj myrka/myrka-jeans-preview.obj
-cargo run --release --locked -- --ibl --shadow-catcher --hdr konzerthaus_4k.hdr --obj myrka/myrka-body.obj --obj-textures myrka/textures --obj myrka/myrka-jeans-preview.obj --obj-color 243C63 --subject-scale 0.6 --fov 68 --width 840 --height 700 --samples 128 --exposure 0.75 --output target/myrka-hero
+cargo run --release --locked -- --ibl --shadow-catcher --hdr assets/konzerthaus_4k.hdr --obj assets/myrka/myrka-body.obj --obj-textures assets/myrka/textures --obj assets/myrka/myrka-jeans-preview.obj --obj-color 243C63 --subject-scale 0.6 --fov 68 --width 840 --height 700 --samples 128 --exposure 0.75 --output target/myrka-hero
 ```
 
-The helper makes the `0.012`-unit jeans offset without editing the original OBJ. It won't overwrite an existing output file. Add `--interactive` to open the same scene in the viewer. `EarFloof_Text.png` wasn't in the supplied texture pack, so that material uses a fallback color.
+Add `--interactive` to open the same scene in the viewer. The included jeans preview mesh has the `0.012`-unit outward offset already applied. If you re-export the jeans from Blender, use `submission/final-project/offset-jeans.cjs` with Node.js to create a new offset copy. Some maps referenced by the original Blender import were not supplied. The Rust renderer uses a fallback color for the missing `EarFloof_Text.png`.
 
 ## Render results
 
@@ -70,6 +69,7 @@ I measured tracing time on Windows with a release build, an **Intel Core Ultra 5
 1. A. G. Voloboi, V. A. Galaktionov, E. A. Kopylov, and L. Z. Shapiro, “Simulation of Natural Daylight Illumination Determined by a High Dynamic Range Image,” *Programming and Computer Software*, 32(5), pp. 284–297, 2006. [DOI](https://doi.org/10.1134/S0361768806050057). This explains how an HDR image describes incoming light from many directions, unlike a point light.
 2. Chong Deng, “HDRI and Image Based Lighting,” MSc project, National Centre for Computer Animation, Bournemouth University, 2011. [PDF](https://nccastaff.bournemouth.ac.uk/jmacey/MastersProject/MSc11/Chong/CDeng_HDRIandIBL.pdf). I used this as background for how an HDR map can bring the lighting of a real place into a virtual scene.
 3. Erik Reinhard, Michael Stark, Peter Shirley, and James Ferwerda, “Photographic Tone Reproduction for Digital Images,” *ACM Transactions on Graphics*, 21(3), pp. 267–276, 2002. [DOI](https://doi.org/10.1145/566654.566575). I used the simple Reinhard curve to keep bright areas from clipping in the final image.
+
 
 ### Asset credits
 
