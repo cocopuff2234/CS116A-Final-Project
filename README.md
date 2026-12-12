@@ -91,7 +91,7 @@ I measured tracing time on Windows with a release build, an **Intel Core Ultra 5
 https://drive.google.com/file/d/1Emz6I1DWwEodEeLdimtZiDJ7CeEDO5Bn/view?usp=sharing
 
 ## Poster
-![Poster](Screenshot 2026-12-12 002206.png)
+![Poster]([Screenshot 2026-12-12 002206.png](url))
 
 ## Earlier ray tracer modes
 
