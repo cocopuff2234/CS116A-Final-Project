@@ -87,6 +87,9 @@ I measured tracing time on Windows with a release build, an **Intel Core Ultra 5
 - [Konzerthaus](https://polyhaven.com/a/konzerthaus) by **Greg Zaal**, Poly Haven, CC0.
 - [RavenWolf (Free Blender Model)](https://sketchfab.com/3d-models/ravenwolf-free-blender-model-eba3906091264739b3f062dbef3942d9) by **kayla fox**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). My changes were the jeans, shoe removal, and color edits.
 
+## Video Link
+https://drive.google.com/file/d/1Emz6I1DWwEodEeLdimtZiDJ7CeEDO5Bn/view?usp=sharing
+
 ## Earlier ray tracer modes
 
 The old point-lit renders still work. This OBJ mode frames the given objects and renders three views. Repeat `--frame` for only the objects you want the camera to frame; the others still render. Unlike `--ibl --obj-textures`, it doesn't load MTL files or textures. Use `--help` for the other coursework modes.
