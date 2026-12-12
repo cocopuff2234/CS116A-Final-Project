@@ -7,7 +7,7 @@ use std::{env, fs, path::PathBuf, time::Instant};
 use glam::{Quat, Vec3};
 use ray_tracer::{
     earth_scene::render_earth,
-    ibl_scene::{run_ibl, IBL_USAGE},
+    ibl_scene::{run_ibl, run_myrka, IBL_USAGE},
     mesh_demos::render_demos,
     obj_scene::ObjScene,
     render::render_scene,
@@ -303,8 +303,10 @@ fn run() -> Result<(), String> {
         println!("\nTexture mapping Option 1:\n  cargo run --release -- --earth [--texture assets/earth-map.jpg] [--output renders] [--width 1024] [--height 768]\nEarth mode saves earth.png, overwriting an existing image with that name.\nWithout --texture, the bundled NASA Earth map is used.");
         return Ok(());
     }
-    if arguments[0] == "--ibl" {
-        return run_ibl(&arguments[1..]);
+    match arguments[0].as_str() {
+        "--ibl" => return run_ibl(&arguments[1..]),
+        "--myrka" => return run_myrka(&arguments[1..]),
+        _ => {}
     }
     let options = ObjRenderOptions::parse(&arguments)?;
     if options.earth {

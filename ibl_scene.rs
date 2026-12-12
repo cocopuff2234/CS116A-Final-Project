@@ -25,6 +25,7 @@ use crate::{
 };
 
 pub const IBL_USAGE: &str = "Image-based lighting:\n  \
+    cargo run --release --locked -- --myrka [--still]\n  \
     cargo run --release -- --ibl [--hdr PATH | --panorama PATH] [--obj PATH [--obj-color RRGGBB]] [--mirror-obj PATH]\n    \
     [--width 640] [--height 360] [--samples 16] [--exposure 0] [--yaw 0] [--fov 45] [--output renders]\n\
     Exposure is in stops; yaw is in degrees. Saves ibl.png in the output directory.\n\
@@ -36,6 +37,7 @@ pub const IBL_USAGE: &str = "Image-based lighting:\n  \
     --evidence also saves a same-camera point-light baseline and raw HDR clipping comparison.\n\
     --subject-scale SCALE resizes OBJ meshes around their lowest point without reframing.\n\
     --interactive opens a preview: left-drag to orbit, wheel to zoom, R to reset, Esc to close.\n\
+    --myrka opens the bundled Konzerthaus scene; --still saves a PNG instead.\n\
     --obj-textures DIR loads MTL colors and UV textures for the preceding --obj.\n\
     Export triangulated, Y-up text OBJ with normals and include UVs for textures.";
 
@@ -70,9 +72,9 @@ struct Options {
     evidence: bool,
 }
 
-impl Options {
-    fn parse(args: &[String]) -> Result<Self, String> {
-        let mut options = Self {
+impl Default for Options {
+    fn default() -> Self {
+        Self {
             hdr: None,
             panorama: None,
             meshes: Vec::new(),
@@ -87,7 +89,40 @@ impl Options {
             shadow_catcher: false,
             interactive: false,
             evidence: false,
-        };
+        }
+    }
+}
+
+impl Options {
+    fn myrka() -> Self {
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        let model = assets.join("myrka");
+        Self {
+            hdr: Some(assets.join("konzerthaus_4k.hdr")),
+            meshes: vec![
+                (
+                    model.join("myrka-body.obj"),
+                    Finish::Textured(model.join("textures")),
+                ),
+                (
+                    model.join("myrka-jeans-preview.obj"),
+                    Finish::ColoredMatte(parse_srgb_hex("243C63").expect("valid preset color")),
+                ),
+            ],
+            width: 840,
+            height: 700,
+            samples: NonZeroU32::new(128).unwrap(),
+            exposure: 0.75,
+            fov: 68.0,
+            subject_scale: 0.6,
+            output: PathBuf::from("target/myrka-hero"),
+            shadow_catcher: true,
+            interactive: true,
+            ..Self::default()
+        }
+    }
+
+    fn parse(mut options: Self, args: &[String]) -> Result<Self, String> {
         let mut args = args.iter().map(String::as_str);
         while let Some(flag) = args.next() {
             if flag == "--shadow-catcher" {
@@ -98,8 +133,8 @@ impl Options {
                 options.evidence = true;
                 continue;
             }
-            if flag == "--interactive" {
-                options.interactive = true;
+            if flag == "--interactive" || flag == "--still" {
+                options.interactive = flag == "--interactive";
                 continue;
             }
             let value = match flag {
@@ -203,11 +238,19 @@ fn parse_srgb_hex(value: &str) -> Result<Vec3, String> {
 
 /// Run the IBL viewer or save a still. `args` starts after `--ibl`.
 pub fn run_ibl(args: &[String]) -> Result<(), String> {
+    run_with_options(Options::default(), args)
+}
+
+pub fn run_myrka(args: &[String]) -> Result<(), String> {
+    run_with_options(Options::myrka(), args)
+}
+
+fn run_with_options(defaults: Options, args: &[String]) -> Result<(), String> {
     if matches!(args, [flag] if flag == "--help" || flag == "-h") {
         println!("{IBL_USAGE}");
         return Ok(());
     }
-    let options = Options::parse(args)?;
+    let options = Options::parse(defaults, args)?;
     let aspect = options.width as f32 / options.height as f32;
     let (mut scene, camera, ground_y, target) = if options.meshes.is_empty() {
         sphere_scene(aspect, options.fov)?
@@ -430,7 +473,10 @@ mod tests {
     use super::*;
 
     fn parse(args: &[&str]) -> Result<Options, String> {
-        Options::parse(&args.iter().map(|arg| arg.to_string()).collect::<Vec<_>>())
+        Options::parse(
+            Options::default(),
+            &args.iter().map(|arg| arg.to_string()).collect::<Vec<_>>(),
+        )
     }
 
     #[test]
@@ -491,6 +537,24 @@ mod tests {
             panic!("missing jeans color")
         };
         assert!((color - Vec3::new(0.0, 0.21586, 1.0)).length() < 1e-5);
+    }
+
+    #[test]
+    fn myrka_preset_uses_bundled_assets_and_opens_viewer_by_default() {
+        let options = Options::myrka();
+        assert!(options.interactive && options.shadow_catcher);
+        assert!(options.hdr.as_ref().unwrap().is_file());
+        assert_eq!(options.meshes.len(), 2);
+        for (path, finish) in &options.meshes {
+            assert!(path.is_file());
+            if let Finish::Textured(root) = finish {
+                assert!(root.is_dir());
+            }
+        }
+        let options =
+            Options::parse(options, &["--still".into(), "--samples".into(), "2".into()]).unwrap();
+        assert!(!options.interactive);
+        assert_eq!(options.samples.get(), 2);
     }
 
     #[test]

@@ -21,7 +21,17 @@ This builds on **Lecture 17: Image-Based Lighting**, plus texture mapping, sampl
 
 ## Run it
 
-From the project folder with stable Rust and Cargo. On macOS, install the Xcode Command Line Tools (`xcode-select --install`) if you don't already have them; the window library needs Apple's compiler and SDK.
+Clone the repo, open the project folder in **macOS Terminal** or **Windows PowerShell**, and run this to open Myrka at Konzerthaus:
+
+```sh
+cargo run --release --locked -- --myrka
+```
+
+**Click and hold, then drag** to orbit. Scroll with the wheel or use a two-finger scroll on a trackpad to zoom the character and background together. Press **R** to reset or **Esc** to close.
+
+Install [stable Rust and Cargo](https://rustup.rs/) first. On macOS, install the Xcode Command Line Tools (`xcode-select --install`) if needed. On Windows, use the MSVC toolchain with the Visual Studio C++ Build Tools. The first build fetches Rust dependencies, but the model, textures, and HDRI come with the repo. Blender and Node.js are not needed to run the viewer.
+
+### Built-in sphere demo and tests
 
 ```sh
 cargo test --locked --all-targets
@@ -45,25 +55,16 @@ cargo run --release --locked -- --ibl --hdr assets/konzerthaus_4k.hdr --evidence
 
 `--exposure` is in stops. `--yaw` rotates the light and background together. `--panorama` also accepts a PNG or JPEG, but those files don't have the highlight range of a real HDRI.
 
-### Open the Myrka viewer
-
-Run this from the project folder in **macOS Terminal** or **Windows PowerShell**. The model, textures, and HDRI are included. You don't need Blender or Node.js to open the viewer.
-
-```sh
-cargo run --release --locked -- --ibl --interactive --shadow-catcher --hdr assets/konzerthaus_4k.hdr --obj assets/myrka/myrka-body.obj --obj-textures assets/myrka/textures --obj assets/myrka/myrka-jeans-preview.obj --obj-color 243C63 --subject-scale 0.6 --fov 68 --width 840 --height 700 --samples 128 --exposure 0.75
-```
-
-**Click and hold, then drag** to orbit. Scroll with the wheel or use a two-finger scroll on a trackpad to zoom the character and background together. Press **R** to reset or **Esc** to close.
 
 ### Recreate the character render
 
 My edited [Blender file](assets/myrka/myrka-working.blend), OBJ/MTL exports, and textures are in [`assets/myrka/`](assets/myrka/). To save the scene as a PNG instead of opening a window:
 
 ```sh
-cargo run --release --locked -- --ibl --shadow-catcher --hdr assets/konzerthaus_4k.hdr --obj assets/myrka/myrka-body.obj --obj-textures assets/myrka/textures --obj assets/myrka/myrka-jeans-preview.obj --obj-color 243C63 --subject-scale 0.6 --fov 68 --width 840 --height 700 --samples 128 --exposure 0.75 --output target/myrka-hero
+cargo run --release --locked -- --myrka --still
 ```
 
-The included jeans preview mesh has the `0.012`-unit outward offset already applied. If you re-export the jeans from Blender, use `submission/final-project/offset-jeans.cjs` with Node.js to create a new offset copy. Some maps referenced by the original Blender import were not supplied. The Rust renderer uses a fallback color for the missing `EarFloof_Text.png`.
+The still is saved to `target/myrka-hero/ibl.png`. The included jeans preview mesh has the `0.012`-unit outward offset already applied. If you re-export the jeans from Blender, use `submission/final-project/offset-jeans.cjs` with Node.js to create a new offset copy. Some maps referenced by the original Blender import were not supplied. The Rust renderer uses a fallback color for the missing `EarFloof_Text.png`.
 
 ## Render results
 
