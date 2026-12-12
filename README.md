@@ -91,7 +91,8 @@ I measured tracing time on Windows with a release build, an **Intel Core Ultra 5
 https://drive.google.com/file/d/1Emz6I1DWwEodEeLdimtZiDJ7CeEDO5Bn/view?usp=sharing
 
 ## Poster
-![Poster]([Screenshot 2026-12-12 002206.png](url))
+
+![CS116A final project poster: image-based lighting with an HDRI](Screenshot%202026-12-12%20002206.png)
 
 ## Earlier ray tracer modes
 
