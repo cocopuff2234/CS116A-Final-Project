@@ -90,6 +90,9 @@ I measured tracing time on Windows with a release build, an **Intel Core Ultra 5
 ## Video Link
 https://drive.google.com/file/d/1Emz6I1DWwEodEeLdimtZiDJ7CeEDO5Bn/view?usp=sharing
 
+## Poster
+(Screenshot 2026-12-12 002206.png)
+
 ## Earlier ray tracer modes
 
 The old point-lit renders still work. This OBJ mode frames the given objects and renders three views. Repeat `--frame` for only the objects you want the camera to frame; the others still render. Unlike `--ibl --obj-textures`, it doesn't load MTL files or textures. Use `--help` for the other coursework modes.
