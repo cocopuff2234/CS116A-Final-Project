@@ -1,0 +1,25 @@
+name: macOS build and render
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-render:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        run: rustup update stable --no-self-update
+      - name: Test
+        run: cargo +stable test --locked --all-targets
+      - name: Render a small Myrka preview with the bundled assets
+        run: >-
+          cargo +stable run --release --locked -- --ibl --shadow-catcher
+          --hdr assets/konzerthaus_4k.hdr --obj assets/myrka/myrka-body.obj
+          --obj-textures assets/myrka/textures --obj assets/myrka/myrka-jeans-preview.obj
+          --obj-color 243C63 --subject-scale 0.6 --fov 68 --exposure 0.75
+          --width 96 --height 80 --samples 2 --output target/macos-smoke
+      - name: Check the render was written
+        run: test -s target/macos-smoke/ibl.png
